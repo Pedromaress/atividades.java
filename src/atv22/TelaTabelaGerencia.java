@@ -1,10 +1,14 @@
 package atv22;
+import atv22.modelo.Veiculo;
+import atv22.modelo.Carro;
+import atv22.modelo.Moto;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 
 public class TelaTabelaGerencia extends JFrame {
     private JTextField txtPlaca;
@@ -12,12 +16,21 @@ public class TelaTabelaGerencia extends JFrame {
     private JTextField txtDiaria;
     private JButton btnAdicionar;
     private JButton btnRemove;
+    private JComboBox<String> cbTipo;
+
+    //atv23
+    private JButton btnSimularAluguel;
+    private ArrayList<Veiculo> frota;
 
     // Componentes Tabela
     private JTable tabelaFrota;
     private DefaultTableModel modeloTabela;
 
     public TelaTabelaGerencia() {
+
+        //atv23
+        frota = new ArrayList<>();
+
         setTitle("Atv22 - Tabela Dinamica");
         setSize(400, 300);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -49,15 +62,21 @@ public class TelaTabelaGerencia extends JFrame {
         btnRemove = new JButton("Remover Veiculo Selecionado");
         painelControle.add(btnRemove);
 
+        //atv23
+        btnSimularAluguel = new JButton("Calcular Aluguel (5 dias)");
+        painelControle.add(btnSimularAluguel);
+
+        cbTipo = new JComboBox<>(new String[]{"Carro", "Moto"});
+        painelControle.add(cbTipo);
+
         add(painelControle, BorderLayout.NORTH);
 
         // 2. CONFIGURAÇÃO DA TABELA (CENTRO)
         // Definindo as colunas da tabela
-        String[] colunas = {"Placa", "Modelo", "Valor Diária (R$)"};
+        String[] colunas = {"Tipo", "Placa", "Modelo", "Valor Diária (R$)"};
 
         modeloTabela = new DefaultTableModel(colunas, 0);
         tabelaFrota = new JTable(modeloTabela);
-        add(tabelaFrota, BorderLayout.CENTER);
 
         // Envolve a tabela em um JScrollPane para permitir rolagem
         JScrollPane scrollTabela = new JScrollPane(tabelaFrota);
@@ -76,15 +95,36 @@ public class TelaTabelaGerencia extends JFrame {
                             "Aviso", JOptionPane.WARNING_MESSAGE);
 
                 } else {
-                    //Adiciona uma nova linha com os dados digitados ao modelo da tabela
-                    Object[] novaLinha = {placa, modelo, "R$ " + diaria};
-                    modeloTabela.addRow(novaLinha);
+                    try {
+                        double valorDiaria = Double.parseDouble(diaria);
 
-                    // Limpa os campos após a inserção
-                    txtPlaca.setText("");
-                    txtModelo.setText("");
-                    txtDiaria.setText("");
-                    txtPlaca.requestFocus();
+                        String tipoSelecionado = (String) cbTipo.getSelectedItem();
+
+                        Veiculo veiculo;
+
+                        if (tipoSelecionado.equals("Carro")) {
+                            veiculo = new Carro(placa, modelo, valorDiaria, 4);
+                        } else {
+                            veiculo = new Moto(placa, modelo, valorDiaria, 150);
+                        }
+
+                        frota.add(veiculo);
+
+                        atualizarTabela();
+
+                        txtPlaca.setText("");
+                        txtModelo.setText("");
+                        txtDiaria.setText("");
+                        txtPlaca.requestFocus();
+
+                    } catch (NumberFormatException ex) {
+                        JOptionPane.showMessageDialog(
+                                TelaTabelaGerencia.this,
+                                "Digite um valor válido para a diária!",
+                                "Erro",
+                                JOptionPane.ERROR_MESSAGE
+                        );
+                    }
                 }
             }
         });
@@ -94,7 +134,9 @@ public class TelaTabelaGerencia extends JFrame {
                 int linha = tabelaFrota.getSelectedRow();
 
                 if (linha != -1) {
-                    modeloTabela.removeRow(linha);
+                    frota.remove(linha);
+                    atualizarTabela();
+
                 } else {
                     JOptionPane.showMessageDialog(  TelaTabelaGerencia.this,
                             "Selecione um veículo para remover!",
@@ -103,7 +145,55 @@ public class TelaTabelaGerencia extends JFrame {
                 }
             }
         });
+        btnSimularAluguel.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int linha = tabelaFrota.getSelectedRow();
+
+                if (linha != -1) {
+                    Veiculo veiculoSelecionado = frota.get(linha);
+
+                    double valor = veiculoSelecionado.calcularAluguel(5);
+
+                    JOptionPane.showMessageDialog(
+                            TelaTabelaGerencia.this,
+                            "Veículo: " + veiculoSelecionado.getModelo()
+                                    + "\nPlaca: " + veiculoSelecionado.getPlaca()
+                                    + "\nAluguel por 5 dias: R$ " + String.format("%.2f", valor),
+                            "Simulação de Aluguel",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                } else {
+                    JOptionPane.showMessageDialog(  TelaTabelaGerencia.this,
+                            "Selecione um veículo da Tabela antes!",
+                            "Aviso",
+                            JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        });
     }
+    // Método que atualiza a tabela
+    private void atualizarTabela() {
+
+        modeloTabela.setRowCount(0);
+
+        for (Veiculo v : frota) {
+
+            String tipo = (v instanceof Carro) ? "Carro" : "Moto";
+
+            Object[] linha = {
+                    tipo,
+                    v.getPlaca(),
+                    v.getModelo(),
+                    "R$ " + v.getValorDiaria()
+            };
+
+            modeloTabela.addRow(linha);
+        }
+    }
+
+
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
