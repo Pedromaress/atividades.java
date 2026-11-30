@@ -2,6 +2,7 @@ package atv22;
 import atv22.modelo.Veiculo;
 import atv22.modelo.Carro;
 import atv22.modelo.Moto;
+import atv22.servico.GerenciadorSerializacao;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -26,10 +27,13 @@ public class TelaTabelaGerencia extends JFrame {
     private JTable tabelaFrota;
     private DefaultTableModel modeloTabela;
 
+    //atv25
+    private JButton btnSalvar;
+
     public TelaTabelaGerencia() {
 
-        //atv23
-        frota = new ArrayList<>();
+        //atv24 - carregando a frota salva
+        frota = GerenciadorSerializacao.carregarFrota();
 
         setTitle("Atv22 - Tabela Dinamica");
         setSize(400, 300);
@@ -71,12 +75,24 @@ public class TelaTabelaGerencia extends JFrame {
 
         add(painelControle, BorderLayout.NORTH);
 
+        //atv25
+        btnSalvar = new JButton("Salvar em Arquivo");
+        painelControle.add(btnSalvar);
+        //fazendo o botao salvar "serializar"
+        btnSalvar.addActionListener(e -> {
+            GerenciadorSerializacao.salvarFrota(frota);
+
+            JOptionPane.showMessageDialog(this,
+                    "Frota salva com sucesso!");
+        });
+
         // 2. CONFIGURAÇÃO DA TABELA (CENTRO)
         // Definindo as colunas da tabela
         String[] colunas = {"Tipo", "Placa", "Modelo", "Valor Diária (R$)"};
 
         modeloTabela = new DefaultTableModel(colunas, 0);
         tabelaFrota = new JTable(modeloTabela);
+        atualizarTabela();
 
         // Envolve a tabela em um JScrollPane para permitir rolagem
         JScrollPane scrollTabela = new JScrollPane(tabelaFrota);
@@ -196,7 +212,6 @@ public class TelaTabelaGerencia extends JFrame {
             modeloTabela.addRow(linha);
         }
     }
-
 
 
     public static void main(String[] args) {

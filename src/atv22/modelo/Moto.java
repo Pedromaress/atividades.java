@@ -1,7 +1,9 @@
 package atv22.modelo;
 
 public class Moto extends Veiculo{
+    private static final long serialVersionUID = 1L;
     private int cilindradas;
+
     public Moto(String placa, String modelo, double valorDiaria, int cilindradas){
         super(placa,modelo,valorDiaria);
         this.cilindradas = cilindradas;
