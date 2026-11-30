@@ -134,9 +134,14 @@ public class TelaTabelaGerencia extends JFrame {
                 int linha = tabelaFrota.getSelectedRow();
 
                 if (linha != -1) {
-                    frota.remove(linha);
-                    atualizarTabela();
-
+                    int resposta = JOptionPane.showConfirmDialog(TelaTabelaGerencia.this,
+                            "Deseja realmente remover este veículo?",
+                            "Confirmar exclusão",
+                            JOptionPane.YES_NO_OPTION);
+                    if(resposta == JOptionPane.YES_NO_OPTION){
+                        frota.remove(linha);
+                        atualizarTabela();
+                    }
                 } else {
                     JOptionPane.showMessageDialog(  TelaTabelaGerencia.this,
                             "Selecione um veículo para remover!",
